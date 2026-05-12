@@ -1,5 +1,6 @@
 package com.example.gogo;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.EditText;
@@ -24,6 +25,11 @@ public class ChuyenTienActivity extends AppCompatActivity {
         edtNoiDung = findViewById(R.id.edtNoiDung);
         btnGui = findViewById(R.id.btnGui);
 
+        String sdtQR = getIntent().getStringExtra("sdt_qr");
+        if (sdtQR != null) {
+            edtNguoiNhan.setText(sdtQR);
+        }
+
         btnGui.setOnClickListener(v -> {
 
             String sdtNhan = edtNguoiNhan.getText().toString();
@@ -37,13 +43,18 @@ public class ChuyenTienActivity extends AppCompatActivity {
 
             double soTien = Double.parseDouble(tienText);
 
-            boolean kq = db.chuyenTien(sdtNhan, soTien, noiDung);
+            //  Thêm loại "Chuyển tiền"
+            boolean kq = db.chuyenTien(sdtNhan, soTien, noiDung, "Chuyển tiền");
 
             if (kq) {
-                Toast.makeText(this,"Chuyển tiền thành công",Toast.LENGTH_SHORT).show();
+                Intent intent = new Intent(this, BienLaiActivity.class);
+                intent.putExtra("sotien", soTien);
+                intent.putExtra("nguoinhan", sdtNhan);
+                intent.putExtra("noidung", noiDung);
+                startActivity(intent);
                 finish();
             } else {
-                Toast.makeText(this,"Lỗi giao dịch",Toast.LENGTH_SHORT).show();
+                Toast.makeText(this,"Số dư không đủ hoặc lỗi giao dịch",Toast.LENGTH_SHORT).show();
             }
         });
     }

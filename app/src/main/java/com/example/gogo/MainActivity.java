@@ -9,7 +9,7 @@ import androidx.appcompat.app.AppCompatActivity;
 public class MainActivity extends AppCompatActivity {
 
     TextView txtSoDu;
-    View btnChuyen, btnLichSu, btnLienKet, btnThongKe, btnSettings;
+    View btnChuyen, btnLichSu, btnLienKet, btnThongKe, btnSettings, btnDien, btnNuoc, btnMyQR;
     DatabaseHelper db;
 
     @Override
@@ -25,6 +25,9 @@ public class MainActivity extends AppCompatActivity {
         btnLienKet = findViewById(R.id.btnLienKet);
         btnThongKe = findViewById(R.id.btnThongKe);
         btnSettings = findViewById(R.id.btnSettings);
+        btnDien = findViewById(R.id.btnDien);
+        btnNuoc = findViewById(R.id.btnNuoc);
+        btnMyQR = findViewById(R.id.btnMyQR);
 
         updateSoDu();
 
@@ -50,6 +53,23 @@ public class MainActivity extends AppCompatActivity {
 
         btnSettings.setOnClickListener(v -> {
             Intent intent = new Intent(MainActivity.this, SettingsActivity.class);
+            startActivity(intent);
+        });
+
+        btnDien.setOnClickListener(v -> {
+            Intent intent = new Intent(MainActivity.this, ThanhToanHoaDonActivity.class);
+            intent.putExtra("loai", "Điện");
+            startActivity(intent);
+        });
+
+        btnNuoc.setOnClickListener(v -> {
+            Intent intent = new Intent(MainActivity.this, ThanhToanHoaDonActivity.class);
+            intent.putExtra("loai", "Nước");
+            startActivity(intent);
+        });
+
+        btnMyQR.setOnClickListener(v -> {
+            Intent intent = new Intent(MainActivity.this, MyQRActivity.class);
             startActivity(intent);
         });
     }

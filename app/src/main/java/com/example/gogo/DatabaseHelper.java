@@ -9,7 +9,7 @@ import android.database.sqlite.SQLiteOpenHelper;
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     public DatabaseHelper(Context context) {
-        super(context, "gogo.db", null, 3);
+        super(context, "gogo.db", null, 4);
     }
 
     @Override
@@ -24,7 +24,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 "id INTEGER PRIMARY KEY AUTOINCREMENT," +
                 "nguoinhan TEXT," +
                 "sotien REAL," +
-                "noidung TEXT)");
+                "noidung TEXT," +
+                "loai TEXT)");
 
         db.execSQL("CREATE TABLE nganhang(" +
                 "id INTEGER PRIMARY KEY AUTOINCREMENT," +
@@ -37,36 +38,35 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        if (oldVersion < 3) {
-            db.execSQL("CREATE TABLE IF NOT EXISTS nganhang(" +
+        if (oldVersion < 4) {
+            db.execSQL("DROP TABLE IF EXISTS giaodich");
+            db.execSQL("CREATE TABLE giaodich(" +
                     "id INTEGER PRIMARY KEY AUTOINCREMENT," +
-                    "tennganhang TEXT," +
-                    "sotaikhoan TEXT)");
+                    "nguoinhan TEXT," +
+                    "sotien REAL," +
+                    "noidung TEXT," +
+                    "loai TEXT)");
         }
     }
 
-    public boolean chuyenTien(String sdtNhan, double soTien, String noiDung) {
+    public boolean chuyenTien(String sdtNhan, double soTien, String noiDung, String loai) {
         SQLiteDatabase db = this.getWritableDatabase();
         
-        // 1. Kiểm tra số dư hiện tại của người gửi (mặc định là 0988888888)
         double soDuHienTai = getSoDu();
         if (soDuHienTai < soTien) {
-            return false; // Không đủ tiền
+            return false;
         }
 
         db.beginTransaction();
         try {
-            // 2. Trừ tiền người gửi
             db.execSQL("UPDATE user SET sodu = sodu - " + soTien + " WHERE sdt = '0988888888'");
-
-            // 3. Cộng tiền cho người nhận (nếu có trong hệ thống)
             db.execSQL("UPDATE user SET sodu = sodu + " + soTien + " WHERE sdt = '" + sdtNhan + "'");
 
-            // 4. Lưu lịch sử giao dịch
             ContentValues values = new ContentValues();
             values.put("nguoinhan", sdtNhan);
             values.put("sotien", soTien);
             values.put("noidung", noiDung);
+            values.put("loai", loai);
             db.insert("giaodich", null, values);
 
             db.setTransactionSuccessful();
@@ -107,5 +107,16 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     public Cursor getAllGiaoDich() {
         SQLiteDatabase db = this.getReadableDatabase();
         return db.rawQuery("SELECT * FROM giaodich", null);
+    }
+
+    public double getTongTienTheoLoai(String loai) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        Cursor c = db.rawQuery("SELECT SUM(sotien) FROM giaodich WHERE loai = ?", new String[]{loai});
+        double sum = 0;
+        if (c.moveToFirst()) {
+            sum = c.getDouble(0);
+        }
+        c.close();
+        return sum;
     }
 }
